@@ -1,0 +1,51 @@
+# Tyler v1 static site (Almost Always build, snapshot) → Cloudflare Pages project `nexphoria`
+#
+#  push to site/tyler-v1       → PREVIEW  https://tyler-v1.nexphoria.pages.dev
+#  push to site/tyler-v1-live  → PRODUCTION (apex) https://nexphoria.com   ← only with Chiya's go-ahead
+#
+# No build step: `site/` is deployed as-is.
+name: Deploy Tyler v1 site (Cloudflare Pages)
+
+on:
+  push:
+    branches: [site/tyler-v1, site/tyler-v1-live]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "preview or production"
+        default: preview
+
+concurrency:
+  group: deploy-tyler-v1-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Decide target branch
+        id: target
+        run: |
+          if [ "${{ github.ref_name }}" = "site/tyler-v1-live" ] || [ "${{ github.event.inputs.target }}" = "production" ]; then
+            echo "branch=main" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=tyler-v1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN secret missing"; exit 1; }
+          npx --yes wrangler@3 pages deploy site --project-name=nexphoria --branch=${{ steps.target.outputs.branch }} --commit-dirty=true
+      - name: Verify
+        run: |
+          if [ "${{ steps.target.outputs.branch }}" = "main" ]; then base=https://nexphoria.com; else base=https://tyler-v1.nexphoria.pages.dev; fi
+          sleep 20
+          for p in / /sermorelin /contact /terms; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$base$p"); echo "$base$p -> $code"; [ "$code" = "200" ] || exit 1
+          done
