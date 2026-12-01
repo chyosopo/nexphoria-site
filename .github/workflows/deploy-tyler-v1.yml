@@ -4,6 +4,7 @@
 #  push to site/tyler-v1-live  → PRODUCTION (apex) https://nexphoria.com   ← only with Chiya's go-ahead
 #
 # No build step: `site/` is deployed as-is.
+# The Pages project's production branch is named claude/cloudflare-agent-setup-x9vzvc (legacy), so apex deploys use that name.
 name: Deploy Tyler v1 site (Cloudflare Pages)
 
 on:
@@ -31,7 +32,7 @@ jobs:
         id: target
         run: |
           if [ "${{ github.ref_name }}" = "site/tyler-v1-live" ] || [ "${{ github.event.inputs.target }}" = "production" ]; then
-            echo "branch=main" >> "$GITHUB_OUTPUT"
+            echo "branch=claude/cloudflare-agent-setup-x9vzvc" >> "$GITHUB_OUTPUT"
           else
             echo "branch=tyler-v1" >> "$GITHUB_OUTPUT"
           fi
@@ -44,7 +45,7 @@ jobs:
           npx --yes wrangler@3 pages deploy site --project-name=nexphoria --branch=${{ steps.target.outputs.branch }} --commit-dirty=true
       - name: Verify
         run: |
-          if [ "${{ steps.target.outputs.branch }}" = "main" ]; then base=https://nexphoria.com; else base=https://tyler-v1.nexphoria-1eu.pages.dev; fi
+          if [ "${{ steps.target.outputs.branch }}" != "tyler-v1" ]; then base=https://nexphoria.com; else base=https://tyler-v1.nexphoria-1eu.pages.dev; fi
           sleep 20
           for p in / /sermorelin /contact /terms; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "$base$p"); echo "$base$p -> $code"; [ "$code" = "200" ] || exit 1
