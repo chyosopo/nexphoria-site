@@ -120,7 +120,7 @@
       var last = val('lastName') || val('last-name') || val('last_name') || '';
       var email = val('email');
       if (!msg) { note(f, 'Please write a message first.'); return; }
-      var body = 'Name: ' + (first + ' ' + last).trim() + '\nEmail: ' + email + '\nPhone: ' + val('phone') + '\nTopic: ' + topic + '\n\n' + msg;
+      var body = 'Name: ' + (first + ' ' + last).trim() + '\nEmail: ' + email + '\nPhone: ' + val('phone') + '\nText message consent: ' + ((f.querySelector('#contact-sms') || {}).checked ? 'Yes' : 'No') + '\nTopic: ' + topic + '\n\n' + msg;
       window.location.href = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('Website message' + (topic ? ' — ' + topic : '')) + '&body=' + encodeURIComponent(body);
       note(f, 'Your email app should open with your message prefilled. Send it and we will reply within 1 business day.');
     });
