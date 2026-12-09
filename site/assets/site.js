@@ -1,6 +1,6 @@
-/* Nexphoria static site — small runtime replacing the Next.js client bundle.
+/* Nexphoria static site: small runtime replacing the Next.js client bundle.
    Handles: Shop dropdown, product carousel arrows, "opening soon" panel for
-   checkout links (Bask on hold), and form submissions (mailto until a backend exists). */
+   checkout / assessment / login links, and form submissions (mailto until a backend exists). */
 (function () {
   'use strict';
 
@@ -52,7 +52,7 @@
     sync();
   }
 
-  /* ---------- "Opening soon" panel (checkout / labs links on hold) ---------- */
+  /* ---------- "Opening soon" panel (checkout / assessment / login links on hold) ---------- */
   var style = document.createElement('style');
   style.textContent =
     '.nx-soon{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(20,20,20,.55);backdrop-filter:blur(6px)}' +
@@ -78,8 +78,8 @@
     '<div class="nx-soon__card">' +
     '<button type="button" class="nx-soon__close" aria-label="Close">&times;</button>' +
     '<p class="nx-soon__kicker">Opening soon</p>' +
-    '<h2 id="nx-soon-title" class="nx-soon__title">Lab ordering and checkout open shortly.</h2>' +
-    '<p class="nx-soon__body">We are finishing setup with our physician and pharmacy partners. If you want to be first in line, email us and we will let you know the day we open.</p>' +
+    '<h2 id="nx-soon-title" class="nx-soon__title">Online assessment and checkout open shortly.</h2>' +
+    '<p class="nx-soon__body">We are finishing setup with our provider and pharmacy partners. Email or call us and we will let you know when we open.</p>' +
     '<div class="nx-soon__actions">' +
     '<a class="nx-soon__btn nx-soon__btn--primary" href="mailto:' + SUPPORT + '?subject=Let%20me%20know%20when%20Nexphoria%20opens">Email ' + SUPPORT + '</a>' +
     '<a class="nx-soon__btn" href="' + PHONE_TEL + '">Call ' + PHONE_DISPLAY + '</a>' +
@@ -120,8 +120,8 @@
       var last = val('lastName') || val('last-name') || val('last_name') || '';
       var email = val('email');
       if (!msg) { note(f, 'Please write a message first.'); return; }
-      var body = 'Name: ' + (first + ' ' + last).trim() + '\nEmail: ' + email + '\nPhone: ' + val('phone') + '\nTopic: ' + topic + '\n\n' + msg;
-      window.location.href = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('Website message' + (topic ? ' — ' + topic : '')) + '&body=' + encodeURIComponent(body);
+      var body = 'Name: ' + (first + ' ' + last).trim() + '\nEmail: ' + email + '\nPhone: ' + val('phone') + '\nText message consent: ' + ((f.querySelector('#contact-sms') || {}).checked ? 'Yes' : 'No') + '\nTopic: ' + topic + '\n\n' + msg;
+      window.location.href = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('Website message' + (topic ? ': ' + topic : '')) + '&body=' + encodeURIComponent(body);
       note(f, 'Your email app should open with your message prefilled. Send it and we will reply within 1 business day.');
     });
   }
