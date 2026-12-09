@@ -47,6 +47,6 @@ jobs:
         run: |
           if [ "${{ steps.target.outputs.branch }}" != "tyler-v1" ]; then base=https://nexphoria.com; else base=https://tyler-v1.nexphoria-1eu.pages.dev; fi
           sleep 20
-          for p in / /sermorelin /contact /terms; do
+          for p in / /semaglutide /contact /terms; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "$base$p"); echo "$base$p -> $code"; case "$code" in 200|308) ;; *) exit 1;; esac
           done
